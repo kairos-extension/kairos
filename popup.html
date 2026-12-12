@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <style>
+    * { box-sizing: border-box; }
+    /* Themenfarben kommen aus themes.js (--p-*); Rot/Grün/Gelb der Pulse-Färbung bleiben fest */
+    :root {
+      --bg: var(--p-bg, #08060f); --card: var(--p-bg2, #100c1c); --line: var(--p-ln, #241b3d); --text: var(--p-tx, #ece8f8); --muted: var(--p-mu, #8a82a8);
+      --violet: var(--p-ac, #8b5cf6); --violet2: var(--p-ac2, #a78bfa); --green: #2ee59d; --red: #ff5d6c; --yellow: #fbbf24;
+    }
+    body { width: 370px; margin: 0; padding: 16px; background: radial-gradient(120% 80% at 50% -10%, var(--p-grad, #1a0f36) 0%, var(--bg) 55%);
+           color: var(--text); font: 13px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif; }
+    header { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+    .logo { width: 42px; height: 42px; flex: none; display: block; border-radius: 10px; box-shadow: 0 0 18px var(--p-glow, rgba(139,92,246,.45)); }
+    h1 { font-size: 17px; margin: 0; letter-spacing: .6px; font-weight: 800; }
+    .sub { color: var(--muted); font-size: 11px; margin-top: 1px; font-style: italic; }
+    .slogan { font-size: 11px; font-weight: 700; margin-top: 2px; letter-spacing: .3px; color: var(--violet); }
+    .card { background: var(--card); border: 1px solid var(--line);
+            border-radius: 14px; padding: 4px 14px; margin-bottom: 10px; }
+    .card h2 { font-size: 10px; margin: 11px 0 2px; color: var(--violet2); text-transform: uppercase; letter-spacing: 1.1px; font-weight: 800; }
+    .row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 9px 0; }
+    .row + .row { border-top: 1px solid var(--line); }
+    .lbl { display: flex; flex-direction: column; }
+    .lbl small { color: var(--muted); font-size: 11px; margin-top: 3px; }
+    .dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin: 0 4px 0 8px; vertical-align: 1px; }
+    .dot:first-child { margin-left: 0; }
+
+    input[type=checkbox] { appearance: none; -webkit-appearance: none; position: relative; flex: none;
+      width: 38px; height: 22px; border-radius: 999px; background: var(--p-ln2, #2a2145); cursor: pointer; transition: background .15s; margin: 0; }
+    input[type=checkbox]::after { content: ""; position: absolute; top: 3px; left: 3px; width: 16px; height: 16px;
+      border-radius: 50%; background: #fff; transition: transform .15s; }
+    input[type=checkbox]:checked { background: var(--violet); box-shadow: 0 0 10px var(--p-glow, rgba(139,92,246,.5)); }
+    input[type=checkbox]:checked::after { transform: translateX(16px); }
+
+    .num { display: flex; align-items: center; gap: 6px; }
+    input[type=number], input[type=text], input[type=password], select {
+      background: var(--p-inp, #0a0714); color: var(--text); border: 1px solid var(--line); border-radius: 8px;
+      padding: 6px 8px; font: inherit; outline: none;
+    }
+    input[type=number]:focus, input[type=text]:focus, input[type=password]:focus, select:focus { border-color: var(--violet); }
+    input[type=number] { width: 76px; text-align: right; }
+    .unit { color: var(--muted); font-size: 11px; width: 26px; }
+    input[type=text], input[type=password] { width: 100%; margin-top: 4px; }
+    input[type=text].key { width: 46px; margin: 0; text-align: center; text-transform: uppercase; font-weight: 700; }
+    select { max-width: 190px; }
+    details { margin: 2px 0 6px; }
+    summary { cursor: pointer; color: var(--muted); font-size: 12px; padding: 6px 0; }
+    .field { margin: 8px 0; font-size: 12px; color: var(--muted); }
+    #saved { text-align: center; color: var(--violet2); font-size: 11px; height: 14px; opacity: 0; transition: opacity .2s; }
+    #saved.show { opacity: 1; }
+    #lic .row span.st { font-weight: 700; }
+    #lic .st.on { color: var(--green); } #lic .st.off { color: var(--red); }
+    #lic .err { color: var(--red); font-size: 11px; min-height: 14px; padding-bottom: 8px; }
+    #lic .inrow { display: flex; gap: 6px; padding: 4px 0 6px; }
+    #lic .inrow input { margin: 0; }
+    button { background: var(--violet); color: #fff; border: 0; border-radius: 8px; padding: 6px 12px; font: inherit; font-weight: 700; cursor: pointer; }
+    button.ghost { background: transparent; color: var(--muted); border: 1px solid var(--line); }
+    #settings.locked .pro { opacity: .35; pointer-events: none; filter: grayscale(.6); }
+    .pro-tag { display: none; font-size: 9px; font-weight: 800; letter-spacing: 1px; color: #fff; background: var(--violet); border-radius: 4px; padding: 1px 5px; margin-left: 6px; vertical-align: 1px; }
+    #settings.locked .pro-tag { display: inline-block; }
+    .rule { border-top: 1px solid var(--line); padding: 8px 0; }
+    .rule .rh { display: flex; align-items: center; gap: 8px; }
+    .rule .rh b { font-size: 11px; color: var(--violet2); width: 46px; }
+    .rule .rh select { flex: 1; max-width: none; padding: 4px 6px; }
+    .rule .rg { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 6px; }
+    .rule .rg label { display: flex; flex-direction: column; font-size: 10px; color: var(--muted); gap: 2px; }
+    .rule .rg input, .rule .rg select { width: 100%; box-sizing: border-box; padding: 4px 6px; text-align: right; max-width: none; }
+    .rule.off .rg { opacity: .45; }
+    #alertHits { list-style: none; margin: 0; padding: 0 0 8px; max-height: 210px; overflow-y: auto; }
+    #alertHits li { display: flex; justify-content: space-between; gap: 8px; padding: 5px 0; border-top: 1px solid var(--line); font-size: 11px; cursor: pointer; }
+    #alertHits li:hover { color: var(--violet2); }
+    #alertHits li span:last-child { color: var(--muted); white-space: nowrap; }
+    #alertHits .empty { cursor: default; color: var(--muted); }
+    .grp { font-size: 10px; font-weight: 800; letter-spacing: 1.4px; text-transform: uppercase; color: var(--muted); margin: 16px 2px 6px; display: flex; align-items: center; gap: 8px; }
+    .grp::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+    .grp:first-child { margin-top: 2px; }
+    #trialMsg { display: none; font-size: 11px; color: var(--violet2); text-align: center; padding: 4px 0 2px; }
+    #getPro.hot { background: linear-gradient(90deg, #7c3aed, #a855f7); box-shadow: 0 0 0 2px rgba(168, 85, 247, .45), 0 0 18px rgba(168, 85, 247, .45); font-weight: 800; }
+    #proHint { display: none; text-align: center; font-size: 11px; color: var(--violet2); margin: -4px 0 10px; }
+  </style>
+</head>
+<body>
+  <header>
+    <img class="logo" src="icons/logo.svg" alt="Kairos" />
+    <div>
+      <h1>KAIROS</h1>
+      <div class="sub">Kairos – the god of the right moment</div>
+      <div class="slogan">Time the entry. Own the moment.</div>
+    </div>
+  </header>
+
+  <div class="card" id="lic">
+    <h2>License</h2>
+    <div class="row"><span>Status</span><span class="st off" id="licState">checking…</span></div>
+    <div class="row"><div class="lbl">Your device code<small>Your PRO key is tied to this code</small></div>
+      <div class="num"><b id="licDevice" style="font-family:ui-monospace,Consolas,monospace;letter-spacing:1px;user-select:all">…</b><button class="ghost" id="licCopy">Copy</button></div></div>
+    <div id="licForm">
+      <button id="getPro" style="width:100%;margin:6px 0 8px;padding:10px">✨ Get PRO – unlock all features</button>
+      <div class="inrow"><input type="text" id="licKey" placeholder="Paste your license key (KRS-…)" autocomplete="off" spellcheck="false" /><button id="licBtn">Activate</button></div>
+    </div>
+    <div id="licInfo" style="display:none">
+      <div class="row"><span style="color:var(--muted);font-size:11px">Licensed for this device</span><button class="ghost" id="licOff">Remove key</button></div>
+    </div>
+    <div class="err" id="licErr"></div>
+    <div id="trialMsg"></div>
+  </div>
+
+  <div id="proHint">Free: paper trading + themes · PRO: all Pulse/Trenches tools · 24 h free trial</div>
+  <div id="settings" class="locked">
+
+  <div class="grp">General · Free</div>
+  <div class="card">
+    <div class="row"><span>Enabled</span><input type="checkbox" id="enabled" /></div>
+    <div class="row"><span>Color theme (popup + panel)</span><select id="theme"></select></div>
+  </div>
+
+  <div class="grp">Free · Paper trading</div>
+  <div class="card">
+    <h2>Paper trading (practice, no real money)</h2>
+    <div class="row"><span>Paper trading enabled</span><input type="checkbox" id="paper" /></div>
+    <div class="row"><span>Starting balance</span><div class="num"><input type="number" step="any" min="0" id="paperStart" /><span class="unit">SOL</span></div></div>
+    <div class="row"><span>Fee per trade</span><div class="num"><input type="number" step="any" min="0" id="paperFee" /><span class="unit">%</span></div></div>
+    <div class="row"><span>Simulate price impact</span><input type="checkbox" id="paperImpact" /></div>
+    <div class="row pro">
+      <div class="lbl">Amount per buy<span class="pro-tag">PRO</span><small>Mouse over card + modifier + key</small></div>
+      <div class="num"><input type="number" step="any" min="0" id="paperAmount" /><span class="unit">SOL</span></div>
+    </div>
+    <div class="row pro"><span>Buy key<span class="pro-tag">PRO</span></span><input class="key" type="text" maxlength="1" id="keyBuy" /></div>
+    <div class="hint" style="font-size:11px;opacity:.7;padding:2px 0">Presets, slippage, prio, tip, TP/SL, delay and size directly in the panel on the coin page. Works on Axiom and Terminal (trade.padre.gg, Solana only). The buy key on Pulse/Trenches cards is a PRO shortcut.</div>
+  </div>
+
+  <div class="grp">PRO · Pulse &amp; Trenches</div>
+  <div class="card pro">
+    <h2>Pulse &amp; Trenches colors<span class="pro-tag">PRO</span></h2>
+    <div class="hint" style="font-size:11px;opacity:.7;padding:0 0 4px">Same rules on Axiom Pulse and Terminal Trenches (Solana cards only).</div>
+    <div class="row"><span>Color Global Fees</span><input type="checkbox" id="showFees" /></div>
+    <div class="row"><span>Color holders</span><input type="checkbox" id="showHolders" /></div>
+    <div class="row"><span>Color dev crown</span><input type="checkbox" id="showCrown" /></div>
+  </div>
+
+  <div class="card pro">
+    <h2>Holder (Final Stretch + Migrated)<span class="pro-tag">PRO</span></h2>
+    <div class="row">
+      <div class="lbl">Minimum count<small id="h-holdersMin"></small></div>
+      <div class="num"><input type="number" step="1" min="0" id="holdersMin" /><span class="unit"></span></div>
+    </div>
+  </div>
+
+  <div class="card pro">
+    <h2>Dev crown – creator's migrated coins<span class="pro-tag">PRO</span></h2>
+    <div class="row">
+      <div class="lbl">Yellow from<small id="h-crownYellow"></small></div>
+      <div class="num"><input type="number" step="any" min="0" id="crownYellow" /><span class="unit">%</span></div>
+    </div>
+    <div class="row">
+      <div class="lbl">Green from<small id="h-crownGreen"></small></div>
+      <div class="num"><input type="number" step="any" min="0" id="crownGreen" /><span class="unit">%</span></div>
+    </div>
+  </div>
+
+  <div class="card pro">
+    <h2>Global Fees – threshold<span class="pro-tag">PRO</span></h2>
+    <div class="row">
+      <div class="lbl">New Pairs<small id="h-feeNew"></small></div>
+      <div class="num"><input type="number" step="any" min="0" id="feeNew" /><span class="unit">SOL</span></div>
+    </div>
+    <div class="row">
+      <div class="lbl">Final Stretch<small id="h-feeFinal"></small></div>
+      <div class="num"><input type="number" step="any" min="0" id="feeFinal" /><span class="unit">SOL</span></div>
+    </div>
+    <div class="row">
+      <div class="lbl">Migrated<small id="h-feeMigrated"></small></div>
+      <div class="num"><input type="number" step="any" min="0" id="feeMigrated" /><span class="unit">SOL</span></div>
+    </div>
+  </div>
+
+  <div class="card pro">
+    <h2>Quick access – mouse over a card<span class="pro-tag">PRO</span></h2>
+    <div class="row"><span>Shortcuts enabled</span><input type="checkbox" id="quick" /></div>
+    <div class="row">
+      <span>Modifier key</span>
+      <select id="quickMod">
+        <option value="shift">Shift</option>
+        <option value="alt">Alt</option>
+        <option value="ctrlshift">Ctrl + Shift</option>
+        <option value="none">none</option>
+      </select>
+    </div>
+    <div class="row"><span>Copy contract</span><input class="key" type="text" maxlength="1" id="keyCopy" /></div>
+    <div class="row"><span>Open DexScreener</span><input class="key" type="text" maxlength="1" id="keyDex" /></div>
+    <div class="row"><span>Open RugCheck</span><input class="key" type="text" maxlength="1" id="keyRug" /></div>
+    <div class="row"><span>X search (all posts for the CA)</span><input class="key" type="text" maxlength="1" id="keyX" /></div>
+    <div class="row"><span>Top-holder sell (coin page)</span><input class="key" type="text" maxlength="1" id="keyLiq" /></div>
+  </div>
+
+  <div class="card pro">
+    <h2>Alerts – notify on matches<span class="pro-tag">PRO</span></h2>
+    <div class="row"><span>Alerts enabled</span><input type="checkbox" id="alertsOn" /></div>
+    <div class="row"><span>Short sound on match</span><input type="checkbox" id="alertSound" /></div>
+    <div id="alertRules"></div>
+    <div class="hint" style="font-size:11px;opacity:.7;padding:2px 0 6px">A rule only fires if at least one value is set. Empty/0 = any. MC in thousand $ (e.g. 20 = $20K). Each coin alerts at most once per rule every 2 hours.</div>
+    <div class="row" style="padding-bottom:4px"><span>Recent matches</span><button type="button" class="ghost" id="alertClear">Clear</button></div>
+    <ul id="alertHits"></ul>
+  </div>
+
+  <div class="grp">PRO · Coin page</div>
+  <div class="card pro">
+    <h2>Bundle &amp; sniper check<span class="pro-tag">PRO</span></h2>
+    <div class="row">
+      <div class="lbl">Show "B %" badge<small>Coin page only</small></div>
+      <input type="checkbox" id="bundleOn" />
+    </div>
+    <div class="row"><span>Yellow from</span><div class="num"><input type="number" step="any" min="0" id="bundleYellow" /><span class="unit">%</span></div></div>
+    <div class="row"><span>Red above</span><div class="num"><input type="number" step="any" min="0" id="bundleRed" /><span class="unit">%</span></div></div>
+    <div class="hint" style="font-size:11px;opacity:.7;padding:2px 0 8px">Uses Axiom's own "Bundlers" value (Token Info). If it is missing (and always on Terminal), Kairos checks the top-20 holders on-chain (wallets with the same funder = bundle). Sniper % in the tooltip.</div>
+  </div>
+
+  <div class="card pro">
+    <h2>Buyers above big candles<span class="pro-tag">PRO</span></h2>
+    <div class="row">
+      <div class="lbl">Buyers above big candles<small>Coin page: top buyers above green candles</small></div>
+      <input type="checkbox" id="candleOn" />
+    </div>
+    <div class="row"><span>Threshold (10–100)</span><div class="num"><input type="number" step="1" min="10" max="100" id="candleTh" /><span class="unit">%</span></div></div>
+    <div class="row"><span>Buyers shown (1–5)</span><div class="num"><input type="number" step="1" min="1" max="5" id="candleTop" /><span class="unit"></span></div></div>
+    <div class="row"><div class="lbl">List on chart<small>Box at the top left with all candles</small></div><input type="checkbox" id="candleBox" /></div>
+    <div class="hint" style="font-size:11px;opacity:.7;padding:2px 0 8px">Click the label above a candle to copy the top buyer's wallet. Reads the coin page's trades list (keep the "Trades" tab visible). Candles from before the page was opened: "no data". Axiom only (not on Terminal).</div>
+  </div>
+
+  <div class="grp">PRO · Connection</div>
+  <div class="card pro">
+    <h2>Own RPC (optional, e.g. Helius)<span class="pro-tag">PRO</span></h2>
+    <div class="field">Solana RPC URL<input type="password" id="rpcUrl" placeholder="https://… (empty = public RPCs)" autocomplete="off" spellcheck="false" /></div>
+    <div class="row"><button type="button" id="rpcSave">Save &amp; allow</button><span id="rpcState" style="font-size:11px;opacity:.8"></span></div>
+    <div class="hint" style="font-size:11px;opacity:.7;padding:2px 0">Read-only queries. The URL stays local and is only sent to this RPC. Chrome asks once for access to exactly this domain.</div>
+  </div>
+
+  <div class="grp">Other</div>
+  <div class="card">
+    <div class="row"><span>Debug mode</span><input type="checkbox" id="debug" /></div>
+    <div class="row"><div class="lbl">Trial test: 2 minutes<small>Debug only – shortens the PRO trial to 2 min</small></div><input type="checkbox" id="trialDebug" /></div>
+    <div class="row"><div class="lbl">Calendar demo trades<small>Debug only – adds sample paper trades over ~6 weeks; off = removes them again</small></div><input type="checkbox" id="calDemo" /></div>
+    <details>
+      <summary>Advanced: CSS selectors</summary>
+      <div class="field">Card<input type="text" id="selCard" placeholder="empty = automatic" /></div>
+      <div class="field">Global Fees (relative to card)<input type="text" id="selFee" placeholder="empty = automatic" /></div>
+      <div class="field">Holders (relative to card)<input type="text" id="selHolders" placeholder="empty = automatic" /></div>
+    </details>
+  </div>
+
+  </div>
+
+  <div id="saved">Saved ✓</div>
+  <script src="themes.js"></script>
+  <script src="popup.js"></script>
+  <script src="popup-license.js"></script>
+  <script src="popup-trial.js"></script>
+</body>
+</html>

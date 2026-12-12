@@ -1,0 +1,44 @@
+# Release-Pakete und Builds
+*.zip
+*.crx
+*.pem
+
+# Abhängigkeiten / Umgebung
+node_modules/
+.env
+.env.*
+*.log
+npm-debug.log*
+
+# Geheimnisse (Lizenz-Signierschlüssel, Keygen) – NIE ins Repo
+*BACKUP*.json
+*signing-key*
+kairos-keygen*.html
+*.key
+
+# Alte Kopien, Backups und Arbeitsordner
+GITHUB-UPLOAD/
+Kairos-v*/
+backup-v*/
+
+# Gespeicherte Terminal-Seiten und DOM-Notizen (privat, nicht in die ZIPs)
+terminal/
+
+# Website / Lizenzverkauf (Cloudflare Worker) – eigenes Projekt
+website/
+
+# Videos, Screenshots, Werbematerial
+tiktok/
+screenshots-*/
+store-screenshots/
+*.mp4
+*.mov
+
+# Interne Notizen für Claude
+CLAUDE.md
+.claude/
+
+# System
+.DS_Store
+Thumbs.db
+desktop.ini
