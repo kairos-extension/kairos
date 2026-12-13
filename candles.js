@@ -172,7 +172,7 @@
     const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
     let n, ages = 0, noAmount = 0, fewRows = 0;
     while ((n = w.nextNode())) {
-      if (!/^age$/i.test(n.nodeValue.trim())) continue;
+      if (!/^age\s*[↓↑▼▲]?$/i.test(n.nodeValue.trim())) continue;
       const aEl = n.parentElement;
       if (!aEl || !vis(aEl) || aEl.closest("#kr-candles,#cr-paper")) continue;
       ages++;
@@ -182,7 +182,7 @@
         box = box.parentElement;
         const L = leaves(box);
         const same = (re) => L.find((x) => re.test(x.t) && Math.abs(rectOf(x.el).top - ty) < 10 && vis(x.el));
-        const amount = same(/^amount$/i);
+        const amount = same(/^(amount|amnt|amt)\.?$/i);   // Axiom zeigt seit Dez 2026 "Amnt" statt "Amount"
         if (!amount) continue;
         sawAmount = true;
         if (L.filter((x) => AGE.test(x.t)).length < 3) continue;
@@ -194,7 +194,7 @@
       }
       if (sawAmount) fewRows++; else noAmount++;
     }
-    findWhy = !ages ? "no visible 'Age' header" : noAmount ? "'Age' without 'Amount' on the same line" : "no rows with an age (5s/2m)";
+    findWhy = !ages ? "no visible 'Age' header" : noAmount ? "'Age' without 'Amount/Amnt' on the same line" : "no rows with an age (5s/2m)";
     return null;
   }
 

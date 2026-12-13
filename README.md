@@ -16,6 +16,7 @@ It **only reads and colors what is already on the page** and adds a **paper trad
 - **New in 1.9.4:** 24-hour PRO trial (starts when you first open axiom.trade); paper trading is now free, all Pulse tools are PRO
 - **New in 2.0.0:** support for **Terminal** (`trade.padre.gg`, Solana only). Same colors on Trenches cards (New / Soon = Final Stretch / Migrated), shortcuts over Trenches cards (also in the sidebar on the coin page), alerts, bundle & sniper check, Shift+L top-holder check and the paper trading panel on `/trade/solana/<CA>`. Avg. Buy / Avg. Sell lines on the Terminal chart if its TradingView chart is reachable; "buyers above big candles" stays Axiom-only for now. Axiom behaviour is unchanged.
 - **New in 1.9.5 (Free):** PnL calendar in paper trading – realized PnL per day (green/red), month summary (PnL, trades, win rate, best/worst day), trades per day, SOL/% toggle, "Share month" image. No new permissions.
+- **2.0.4:** Fix: Candle buyers on Axiom after header rename (Axiom now shows "Amnt" instead of "Amount" in the trades list).
 
 ## Security – what Kairos does NOT do
 
